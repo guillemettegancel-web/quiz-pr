@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Qui veut gagner des Millions - Spécial PR</title>
+    <style>
+        :root {
+            --primary: #1e1b4b;
+            --accent: #eab308;
+            --success: #22c55e;
+            --wrong: #ef4444;
+            --text: #ffffff;
+        }
+        
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: radial-gradient(circle, #2e1065 0%, #0f0728 100%);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header {
+            text-align: center;
+            padding: 20px;
+            width: 100%;
+        }
+
+        .logo {
+            width: 100px;
+            height: 100px;
+            background: var(--accent);
+            color: #000;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+            margin: 0 auto 10px;
+            box-shadow: 0 0 20px var(--accent);
+            text-align: center;
+            line-height: 1.2;
+        }
+
+        .game-container {
+            width: 100%;
+            max-width: 600px;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .score-badge {
+            background: rgba(255,255,255,0.1);
+            padding: 10px 20px;
+            border-radius: 20px;
+            text-align: center;
+            margin-bottom: 20px;
+            border: 1px solid var(--accent);
+            font-weight: bold;
+        }
+
+        .question-box {
+            background: rgba(15, 23, 42, 0.8);
+            border: 2px solid #4338ca;
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            font-size: 1.3rem;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+        }
+
+        .answers-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+
+        @media(min-width: 480px) {
+            .answers-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .answer-btn {
+            background: rgba(30, 41, 59, 0.9);
+            border: 1px solid #4338ca;
+            color: var(--text);
+            padding: 15px 20px;
+            border-radius: 10px;
+            font-size: 1rem;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+        }
+
+        .answer-btn:hover {
+            background: #4338ca;
+            border-color: var(--accent);
+        }
+
+        .answer-btn .letter {
+            color: var(--accent);
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        /* Classes dynamiques pour le jeu */
+        .correct {
+            background: var(--success) !important;
+            border-color: var(--success) !important;
+            font-weight: bold;
+        }
+
+        .incorrect {
+            background: var(--wrong) !important;
+            border-color: var(--wrong) !important;
+        }
+
+        .explanation-box {
+            background: #1e293b;
+            border-left: 4px solid var(--accent);
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 0 10px 10px 0;
+            display: none;
+        }
+
+        .next-btn {
+            background: var(--accent);
+            color: #000;
+            border: none;
+            padding: 12px 25px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 15px;
+            display: none;
+            width: 100%;
+            font-size: 1.1rem;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">Quiz<br>PR</div>
+        <h1>Qui veut comprendre la PR ?</h1>
+    </header>
+
+    <div class="game-container">
+        <div class="score-badge">Gain actuel : <span id="gain">0 €</span> (Question <span id="current-step">1</span>/4)</div>
+        
+        <div class="question-box" id="question-text">
+            Chargement de la question...
+        </div>
+
+        <div class="answers-grid" id="answers-container">
+            <!-- Les boutons de réponses s'afficheront ici générés par le script -->
+        </div>
+
+        <div class="explanation-box" id="explanation-container">
+            <strong>Le saviez-vous ?</strong> <span id="explanation-text"></span>
+            <button class="next-btn" id="next-button" onclick="nextQuestion()">Passer à la marche suivante</button>
+        </div>
+    </div>
+
+    <footer style="padding: 20px; opacity: 0.6; font-size: 0.8rem;">
+        Application éducative autonome
+    </footer>
+
+    <script>
+        // C'est ici que vous pourrez ajouter, modifier ou supprimer vos questions très facilement
+        const quizData = [
+            {
+                question: "Quelle est la nature principale de la polyarthrite rhumatoïde ?",
+                answers: [
+                    "Une simple usure mécanique des os",
+                    "Une maladie inflammatoire chronique autoimmune",
+                    "Une infection d'origine bactérienne",
+                    "Une conséquence directe du manque de sport"
+                ],
+                correct: 1, // La deuxième réponse (index 1 car on commence à compter à 0)
+                explanation: "La PR est une maladie auto-immune où le système immunitaire agresse la membrane synoviale des articulations, provoquant une inflammation.",
+                gain: "1 000 €"
+            },
+            {
+                question: "Quel horaire de la journée est typiquement marqué par le 'dérouillage matinal' ?",
+                answers: [
+                    "En toute fin de soirée",
+                    "Juste après le repas de midi",
+                    "Au réveil, pendant parfois plus de 30 minutes",
+                    "Uniquement pendant la sieste"
+                ],
+                correct: 2,
+                explanation: "Le dérouillage matinal est caractéristique : les articulations sont raides au réveil et nécessitent du temps et du mouvement pour retrouver leur mobilité.",
+                gain: "10 000 €"
+            },
+            {
+                question: "Vrai ou Faux : La fatigue intense peut être un symptôme lié à la maladie.",
+                answers: [
+                    "Faux, cela n'a aucun rapport",
+                    "Vrai, c'est une fatigue systémique liée à l'inflammation",
+                    "Uniquement si on ne boit pas de café",
+                    "Faux, la maladie ne touche que les mains"
+                ],
+                correct: 1,
+                explanation: "La fatigue est un symptôme majeur et global, souvent lié à la charge inflammatoire que le corps combat en permanence.",
+                gain: "100 000 €"
+            },
+            {
+                question: "Parmi ces professionnels, lequel est le spécialiste pivot du suivi de la PR ?",
+                answers: [
+                    "Le Rhumatologue",
+                    "Le Cardiologue",
+                    "Le Dermatologue",
+                    "Le Podologue uniquement"
+                ],
+                correct: 0,
+                explanation: "Le rhumatologue est le médecin spécialiste qui pose le diagnostic, met en place et ajuste les traitements de fond.",
+                gain: "1 000 000 €"
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let canAnswer = true;
+
+        function loadQuestion() {
+            canAnswer = true;
+            const currentData = quizData[currentQuestionIndex];
+            
+            // Mettre à jour les textes
+            document.getElementById("current-step").innerText = currentQuestionIndex + 1;
+            document.getElementById("question-text").innerText = currentData.question;
+            document.getElementById("explanation-container").style.display = "none";
+            document.getElementById("next-button").style.display = "none";
+
+            // Vider et recréer les boutons de réponses
+            const container = document.getElementById("answers-container");
+            container.innerHTML = "";
+
+            const letters = ["A", "B", "C", "D"];
+            
+            currentData.answers.forEach((answer, index) => {
+                const button = document.createElement("button");
+                button.className = "answer-btn";
+                button.innerHTML = `<span class="letter">${letters[index]}:</span> ${answer}`;
+                button.onclick = () => selectAnswer(index, button);
+                container.appendChild(button);
+            });
+        }
+
+        function selectAnswer(selectedIndex, clickedButton) {
+            if (!canAnswer) return;
+            canAnswer = false;
+
+            const currentData = quizData[currentQuestionIndex];
+            const buttons = document.querySelectorAll(".answer-btn");
+
+            if (selectedIndex === currentData.correct) {
+                clickedButton.classList.add("correct");
+                document.getElementById("gain").innerText = currentData.gain;
+            } else {
+                clickedButton.classList.add("incorrect");
+                // Montrer la bonne réponse en vert quand même
+                buttons[currentData.correct].classList.add("correct");
+            }
+
+            // Afficher l'explication et le bouton suivant
+            document.getElementById("explanation-text").innerText = currentData.explanation;
+            document.getElementById("explanation-container").style.style.display = "block"; // Fix typo display
+            document.getElementById("explanation-container").style.display = "block";
+            document.getElementById("next-button").style.display = "block";
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                loadQuestion();
+            } else {
+                // Fin du jeu
+                document.getElementById("game-container").innerHTML = `
+                    <div class="question-box">
+                        🎉 Félicitations ! Vous avez terminé le parcours pédagogique et atteint le sommet de la pyramide !
+                    </div>
+                    <button class="next-btn" style="display:block" onclick="window.location.reload()">Recommencer le jeu</button>
+                `;
+            }
+        }
+
+        // Lancement au chargement de la page
+        loadQuestion();
+    </script>
+</body>
+</html>
